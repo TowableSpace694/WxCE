@@ -1,0 +1,84 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+def buildTimeSec = (long) (System.currentTimeMillis() / 1000L)
+def buildStampFmt = new java.text.SimpleDateFormat("yyyyMMddHHmm")
+buildStampFmt.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Shanghai"))
+def buildStamp = buildStampFmt.format(new Date(buildTimeSec * 1000L))
+
+android {
+    namespace 'com.hack.wxce'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.user64.wechat"
+        minSdk 25
+        targetSdk 30
+        versionCode buildTimeSec.intValue()
+        versionName "1.8.${buildStamp}"
+        multiDexEnabled true
+        ndk {
+            abiFilters 'armeabi-v7a'
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        buildConfig true
+        compose true
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += ['/META-INF/{AL2.0,LGPL2.1}', 'META-INF/INDEX.LIST',
+                         'META-INF/io.netty.versions.properties']
+            pickFirsts += ['assets/dexopt/baseline.prof', 'assets/dexopt/baseline.profm']
+        }
+    }
+}
+
+dependencies {
+    implementation files('../libs/wechat_alita_clean.jar')
+
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.activity:activity-ktx:1.8.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.4'
+
+    implementation 'com.google.zxing:core:3.5.3'
+
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.wear.compose:compose-material3:1.5.6'
+    implementation 'androidx.wear.compose:compose-foundation:1.5.6'
+    implementation 'androidx.wear.compose:compose-navigation:1.5.6'
+    implementation 'androidx.compose.material:material-icons-extended:1.7.8'
+
+    testImplementation 'junit:junit:4.13.2'
+}
